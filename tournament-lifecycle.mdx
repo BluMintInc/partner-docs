@@ -52,6 +52,8 @@ A match is ready, and BluMint asks your server to create a lobby. BluMint POSTs 
 
 <CreateBody />
 
+When the tournament has a character draft, each player in the create also carries the character they drafted, `characterId` ([Drafted characters](/guide/create-a-lobby#characters)).
+
 Your game server creates the lobby and answers `200` with your lobby's id (`matchId`) and the way players get in, here a join link (`matchUrl`):
 
 <CreateAnswer />

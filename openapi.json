@@ -643,6 +643,10 @@
                                     "properties": {
                                       "identities": {
                                         "$ref": "#/components/schemas/MatchCreationSeatIdentities"
+                                      },
+                                      "characterId": {
+                                        "type": "string",
+                                        "description": "Your id for the character this player drafted on BluMint, one of the characters you listed in the setup form. Present on every player when the tournament has a character draft, and on no player otherwise. Start the lobby with each player's character already selected. A player keeps the character they drafted on every create for the match. Answer 400 invalid_request for an id you never listed, or when some players carry a characterId and others don't. Answer 400 match_unsupported when every id is one you listed but your game can't run these characters, such as a character this game mode can't use, or one character on two players when your game allows each character only once."
                                       }
                                     }
                                   }
@@ -674,7 +678,7 @@
                           "matchSettings": {
                             "type": "object",
                             "additionalProperties": true,
-                            "description": "The match settings the host chose, passed to you unchanged, so hosts can run custom events of your game, such as a one-map tournament or a short time limit for a fast bracket. Its keys are the settings of your game you listed in the setup form. Set up the lobby with each one. An empty object means the host chose none, so use your defaults. Answer 400 match_unsupported for a setting you cannot run."
+                            "description": "The match settings the host chose, passed to you unchanged, so hosts can run custom events of your game, such as a one-map tournament or a short time limit for a fast bracket. Its keys are the settings a host can choose that you listed in the setup form. Set up the lobby with each one. An empty object means the host chose none, so use your defaults. Answer 400 match_unsupported for a setting you cannot run."
                           },
                           "readyWithinSeconds": {
                             "type": "integer",
