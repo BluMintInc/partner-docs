@@ -70,7 +70,7 @@
               },
               "key": {
                 "type": "string",
-                "description": "The header name, query parameter or body field that carries the secret. BluMint refuses the registration with 400, quoting the key and saying whether it is a header or a body field, when the key names something it already sends this callback in the same place: a body field such as `teams`, any sign-in method field a player lookup can carry (`discord`, `epic`, `twitch` and `lichess`, even one your game does not use), the `Idempotency-Key` header, or a header every BluMint POST carries (`Accept`, `Accept-Encoding`, `Connection`, `Content-Length`, `Content-Type`, `Host` and `User-Agent`). Header names match in any case, and body fields exactly. A header key must be a valid HTTP header name, one or more letters, digits or characters from `!#$%&'*+-.^_|~` or the backtick, with no spaces, and cannot be `common`, `delete`, `expect`, `get`, `head`, `patch`, `post`, `put`, `trailer`, `transfer-encoding` or `__proto__` in any case, names BluMint's HTTP client reserves. A body key cannot be a built-in JavaScript object property name such as `constructor`, `toString` or `__proto__`. A query parameter key may be any string. A name such as `blumint_secret` passes every rule.",
+                "description": "The header name, query parameter or body field that carries the secret. BluMint refuses the registration with 400, quoting the key and saying whether it is a header or body field, when the key names something it already sends this callback in the same place: a body field like `teams`, any sign-in method field a player lookup can carry (`discord`, `epic`, `twitch`, `lichess` and `steam`, even one your game does not use), the `Idempotency-Key` header, or a header every BluMint POST carries (`Accept`, `Accept-Encoding`, `Connection`, `Content-Length`, `Content-Type`, `Host` and `User-Agent`). Header names match in any case, and body fields exactly. A header key must be a valid HTTP header name, one or more letters, digits or characters from `!#$%&'*+-.^_|~` or the backtick, with no spaces, and cannot be `common`, `delete`, `expect`, `get`, `head`, `patch`, `post`, `put`, `trailer`, `transfer-encoding` or `__proto__` in any case, names BluMint's HTTP client reserves. A body key cannot be a built-in JavaScript object property name such as `constructor`, `toString` or `__proto__`. A query parameter key may be any string. A name such as `blumint_secret` passes every rule.",
                 "example": "Authorization"
               },
               "valuePrefix": {
@@ -114,9 +114,10 @@
               "discord",
               "epic",
               "twitch",
-              "lichess"
+              "lichess",
+              "steam"
             ],
-            "description": "The authentication method the person linked on BluMint, one you chose in the setup form."
+            "description": "The authentication method the person linked on BluMint, chosen in the setup form."
           },
           "inGameId": {
             "type": "string",
@@ -1867,7 +1868,7 @@
               "post": {
                 "description": "Answer quickly. BluMint stops waiting after 3 seconds for a\nlookup sent while a player registers, and sends it only once.\nBefore a create, BluMint waits up to 10 seconds for each\nlookup. A timeout counts as no answer, the outage row of the\ndecision table above.\n\nBluMint reads only the status of a failed lookup, so the body\nof a 400 or 500 can be anything. Any other answer counts like\nthe 400 row, a 200 whose body breaks the rules below\nincluded, except another 5xx, which counts like the 500 row.\nWhen you don't know the\nplayer, answer 200 with [] or [null] for that key, or leave\nthe key out. All three mean the same thing. Never answer 404:\nBluMint counts it like the 400 row. When your server is down\nonly for a while, answer 503 or another status on the outage\nrow. A 400, a 500, or any answer the table does not list is\nfinal.\n\nBluMint looks up every player of a match just before its\ncreate, and sends one create per match of a round at the same\nmoment, so a 256-team single-elimination tournament with one\nplayer per team sends about 256 lookups together. BluMint\nsets no limit on how many it sends at once, so accept the\nburst rather than answering 429.",
                 "requestBody": {
-                  "description": "One BluMint user per call. Each key is an authentication method you chose in the setup form that the user has linked on BluMint and that BluMint looks players up by (today discord, epic, twitch or lichess), and its array holds exactly one id, the user's id on that provider. A user holds at most one account per provider. With your secret in the body, the body also carries that field.",
+                  "description": "One BluMint user per call. Each key is an authentication method chosen in the setup form that the user has linked on BluMint and that BluMint looks players up by (today discord, epic, twitch, lichess or steam), and its array holds exactly one id, the user's id on that provider. A user holds at most one account per provider. With your secret in the body, the body also carries that field.",
                   "required": true,
                   "content": {
                     "application/json": {
