@@ -4,6 +4,7 @@ description: "What BluMint sends your create-lobby URL when a match is ready, ho
 ---
 
 import CreateBody from "/snippets/contract/examples/create.body.mdx";
+import CreateCharacters from "/snippets/contract/examples/create.characters.mdx";
 import CreateAnswer from "/snippets/contract/examples/create.answer.mdx";
 import CreatePlayerUnlinked from "/snippets/contract/examples/create.playerUnlinked.mdx";
 import CreateBusy from "/snippets/contract/examples/create.busy.mdx";
@@ -31,6 +32,7 @@ You receive only one of the two forms, so you never need to tell them apart. A c
 <CreateBody />
 
 - `teams` lists every team in the match, within the range of teams per match you gave in the setup form, which is exactly two on a best-of series. Admit only the players it identifies.
+- `characterId` is on each player when the tournament has a character draft ([Drafted characters](#characters)).
 - `series` is present on every best-of series create, and `gamesToWin` is the number of game sessions a team must win to take the match. It is absent on single game sessions.
 - On a best-of series, `startingWins` is on every team when BluMint asks you for a new lobby for a match already under way: after you abort with `retryable: true`, and after the host resets the match. It is the number of game sessions of this match BluMint has already recorded for that team, and `0` after a reset. It is absent on the first create for a match, including BluMint's retries of it, and on single game sessions. Honor it: count it into every progress report, result and abort for the new lobby. A report that gives a team fewer wins than its `startingWins` answers `400 invalid_wins`.
 - `spectators` lists the tournament's host, streamers and moderators who chose to watch, at most {/* contract-constant MAX_MATCH_CREATION_SPECTATORS */}16, each by the same kind of identity a player carries. It never lists a player in the match or anyone registered in the tournament. It is always present and may be empty, and it can list more spectators than your lobby admits. If your game supports watching, admit listed identities as spectators, in list order, until your lobby holds as many as it admits; a spectator can never play or report a result. Otherwise ignore it. Never refuse a create because of its spectators.
@@ -51,6 +53,25 @@ Match settings let a host run the tournament they have in mind, rather than only
 - **Refuse a setting you can't run.** Answer `400 match_unsupported`, and the host starts the match manually ([Which answer to send when](#create-answers)).
 
 For example, BluMint's Lichess integration reads `{ "clock": { "limitSeconds": 180, "incrementSeconds": 2 } }` as a three-minute game with a two-second increment, so a host can run a blitz tournament as easily as a classical one.
+
+### Drafted characters {#characters}
+
+A tournament can open each match with a character draft on BluMint, where the teams take turns picking and banning your game's characters. The create then carries each player's character as `characterId`, so a draft needs nothing beyond the create. Here is a create for a best-of series between two teams of two, on a tournament with a character draft:
+
+<CreateCharacters />
+
+- `characterId` is your id for the character that player drafted. It is on every player when the tournament has a character draft, and on no player otherwise. A spectator never carries one.
+- **Start the lobby with each player's character already selected**, and keep it for every game session the lobby holds, so nobody switches after the draft. Once you list your characters, `characterId` is not a field you may ignore.
+- A player keeps the character they drafted on every create for the match: each game session's create on single game sessions, and a new lobby after an abort or a reset.
+- No ban list arrives. Bans matter only while the draft runs, and BluMint sends the create once the draft has ended.
+- The lobby's map is a match setting, so it arrives in `matchSettings` like your game's other settings ([Match settings](#match-settings)).
+
+**You define the characters.** List them in the setup form's match settings field, beside any settings a host can choose ([Before you start](/before-you-start)). Give your id for each character and the name players see, or link the API or JSON spec that lists them. When a patch adds or removes a character, change the list the way you change any other setup answer. This list is not a setting a host chooses, so it never arrives as a key in `matchSettings`. Every `characterId` is an id you listed. BluMint offers a character draft only on tournaments of a game that listed its characters, so a game that listed none never receives `characterId`. With no `characterId` on the create, players choose their characters in your game as usual.
+
+**Refuse characters you can't honor** with one of these answers ([Which answer to send when](#create-answers)):
+
+- Answer `400 invalid_request` for a `characterId` you never listed, or for a create where some players carry `characterId` and others don't.
+- Answer `400 match_unsupported` when every id is one you listed but your game can't run these characters, such as a character this game mode can't use, or one character on two players when your game allows each character only once.
 
 ### Answer the create {#create-answer}
 
