@@ -258,10 +258,28 @@
             },
             "nullable": true
           },
-          "region": {
-            "type": "string",
-            "nullable": true,
-            "example": "Global"
+          "regionIds": {
+            "type": "array",
+            "description": "The regions a player must be located in to join, as region ids. An empty list means players from anywhere can join.",
+            "items": {
+              "type": "string",
+              "enum": [
+                "us-east",
+                "us-central",
+                "us-west",
+                "north-america",
+                "latin-america",
+                "europe",
+                "asia",
+                "oceania",
+                "middle-east",
+                "africa"
+              ]
+            },
+            "example": [
+              "us-east",
+              "europe"
+            ]
           },
           "tournamentDetails": {
             "type": "array",
@@ -1558,7 +1576,7 @@
           "Tournaments"
         ],
         "operationId": "tournaments-search",
-        "description": "Lists the tournaments of the game you name in gameId, one page at a\ntime, filtered and sorted by the query parameters you send.\n\nThe gameId, title and region filter query parameters are each named after the tournament field they match.\nThe title and region filters each accept an array of values, sent comma-joined (region=NA,EU) or as a repeated key (region=NA&region=EU).\nEach value is split on commas and trimmed, so a title containing a comma cannot be matched exactly, and an empty value is refused with a 400.\nThe number of title values times the number of region values may not exceed 30, and a search over that is refused with a 400.\nIf a tournament has the same corresponding field value as any of the array values, it will be included in the response.\nFor example, the query parameter region with values NA and EU will return\nall tournaments with region equal to either 'NA' or 'EU'.\nAny query parameter this page does not list is refused with a 400.\n\nsort names the field to sort by, and order sorts it ascending or\ndescending.\n\nPage through results with the cursor and perPage query parameters.\nTo fetch the next page, pass the `cursor` a response returns, unchanged.\nKeep paging until a response has no `cursor`.\n",
+        "description": "Lists the tournaments of the game you name in gameId, one page at a\ntime, filtered and sorted by the query parameters you send.\n\nThe gameId and title filter query parameters are each named after the tournament field they match.\nThe title filter accepts an array of values, sent comma-joined (title=Cup A,Cup B) or as a repeated key (title=Cup A&title=Cup B).\nEach value is split on commas and trimmed, so a title containing a comma cannot be matched exactly, and an empty value is refused with a 400.\nAt most 30 title values may be sent, and a search over that is refused with a 400.\nIf a tournament has the same title as any of the array values, it will be included in the response.\nAny query parameter this page does not list is refused with a 400.\n\nsort names the field to sort by, and order sorts it ascending or\ndescending.\n\nPage through results with the cursor and perPage query parameters.\nTo fetch the next page, pass the `cursor` a response returns, unchanged.\nKeep paging until a response has no `cursor`.\n",
         "security": [
           {
             "ApiKeyAuth": []
@@ -1627,7 +1645,7 @@
           {
             "name": "title",
             "in": "query",
-            "description": "Tournament titles to match, comma-joined or as a repeated key. Each value is split on commas and trimmed, an empty value is refused with a 400, and the title values times the region values may not exceed 30.",
+            "description": "Tournament titles to match, comma-joined or as a repeated key. Each value is split on commas and trimmed, an empty value is refused with a 400, and at most 30 values may be sent.",
             "schema": {
               "type": "array",
               "items": {
@@ -1638,22 +1656,6 @@
             "explode": false,
             "example": [
               "Friday Night Cup"
-            ]
-          },
-          {
-            "name": "region",
-            "in": "query",
-            "description": "Tournament regions to match, comma-joined or as a repeated key. Each value is split on commas and trimmed, an empty value is refused with a 400, and the title values times the region values may not exceed 30.",
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            },
-            "style": "form",
-            "explode": false,
-            "example": [
-              "Global"
             ]
           }
         ],
