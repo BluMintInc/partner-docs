@@ -241,6 +241,7 @@
           "endDate": {
             "type": "string",
             "format": "date-time",
+            "description": "When the tournament finished. Left out until it finishes.",
             "example": "2023-05-04T19:30:00.000Z"
           },
           "imgUrl": {
@@ -1576,7 +1577,7 @@
           "Tournaments"
         ],
         "operationId": "tournaments-search",
-        "description": "Lists the tournaments of the game you name in gameId, one page at a\ntime, filtered and sorted by the query parameters you send.\n\nThe gameId and title filter query parameters are each named after the tournament field they match.\nThe title filter accepts an array of values, sent comma-joined (title=Cup A,Cup B) or as a repeated key (title=Cup A&title=Cup B).\nEach value is split on commas and trimmed, so a title containing a comma cannot be matched exactly, and an empty value is refused with a 400.\nAt most 30 title values may be sent, and a search over that is refused with a 400.\nIf a tournament has the same title as any of the array values, it will be included in the response.\nAny query parameter this page does not list is refused with a 400.\n\nsort names the field to sort by, and order sorts it ascending or\ndescending.\n\nPage through results with the cursor and perPage query parameters.\nTo fetch the next page, pass the `cursor` a response returns, unchanged.\nKeep paging until a response has no `cursor`.\n",
+        "description": "Lists the tournaments of the game you name in gameId, one page at a\ntime, filtered and sorted by the query parameters you send.\n\nThe gameId and title filter query parameters are each named after the tournament field they match.\nThe title filter accepts an array of values, sent comma-joined (title=Cup A,Cup B) or as a repeated key (title=Cup A&title=Cup B).\nEach value is split on commas and trimmed, so a title containing a comma cannot be matched exactly, and an empty value is refused with a 400.\nAt most 30 title values may be sent, and a search over that is refused with a 400.\nIf a tournament has the same title as any of the array values, it will be included in the response.\nAny query parameter this page does not list is refused with a 400.\n\nsort names the field to sort by, and order sorts it ascending or\ndescending. Only a finished tournament has an endDate, so\nsort=endDate lists finished tournaments alone.\n\nPage through results with the cursor and perPage query parameters.\nTo fetch the next page, pass the `cursor` a response returns, unchanged.\nKeep paging until a response has no `cursor`.\n",
         "security": [
           {
             "ApiKeyAuth": []
